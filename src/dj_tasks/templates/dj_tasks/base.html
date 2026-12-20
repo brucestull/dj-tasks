@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="referrer" content="same-origin">
   <title>{% block title %}Tasks{% endblock %} | Tasks</title>
   <style>
-    body { font: 17px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem; color: #1d1d1f; }
+    body { font: 17px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem 1rem calc(6rem + env(safe-area-inset-bottom)); color: #1d1d1f; }
     nav { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid #ddd; padding-bottom: .6rem; margin-bottom: 1rem; }
     nav a { padding: .45rem .8rem; border-radius: 999px; background: #eef2f8; color: #1d1d1f; text-decoration: none; }
     nav a.on { background: #0a58ca; color: #fff; }

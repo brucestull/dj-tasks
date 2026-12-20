@@ -55,6 +55,16 @@ class AccessTests(Base):
         self.assertEqual(self.client.get(reverse("dj_tasks:done", args=[task.pk])).status_code, 405)
         self.assertEqual(self.client.post(reverse("dj_tasks:today")).status_code, 405)
 
+    def test_page_fits_above_mobile_keyboard(self):
+        # Chrome on Android otherwise lets the on-screen keyboard cover the bottom of the page.
+        response = self.client.get(reverse("dj_tasks:today"))
+        self.assertContains(
+            response,
+            '<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">',
+            html=False,
+        )
+        self.assertContains(response, "env(safe-area-inset-bottom)")
+
     def test_minutes_text(self):
         self.assertEqual(views.minutes_text(95), "1h 35m")
         self.assertEqual(views.minutes_text(120), "2h")

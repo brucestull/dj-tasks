@@ -25,6 +25,12 @@ finishing visible.
 Every page needs a login, is never cached, and works without JavaScript. Each user only ever sees their own
 tasks and areas.
 
+## Changes
+
+- **0.1.1**: Mobile Chrome: the on-screen keyboard no longer hides the bottom of the page. The page now shrinks
+  to fit above the keyboard (`interactive-widget=resizes-content`) and has extra space at the bottom.
+- **0.1.0**: First release.
+
 ## Models
 
 - `Area`: `user`, `name`, `color`, `sort_order`, `is_archived`.
@@ -35,7 +41,7 @@ tasks and areas.
 ## Install (uv, from GitHub, pinned by tag)
 
 ```
-uv add "git+https://github.com/brucestull/dj-tasks.git@v0.1.0"
+uv add "git+https://github.com/brucestull/dj-tasks.git@v0.1.1"
 ```
 
 Settings:
