@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'dj_tasks:capture' %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <div class="row">{{ capture_form.title }}<button type="submit">Add</button></div>
+</form>

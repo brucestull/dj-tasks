@@ -1,0 +1,41 @@
+{% extends "dj_tasks/base.html" %}
+{% block title %}Next{% endblock %}
+{% block content %}
+<h1>Next</h1>
+<form method="get" class="card">
+  <strong>What can I do now?</strong>
+  {{ form.area.label_tag }}{{ form.area }}
+  {{ form.energy.label_tag }}{{ form.energy }}
+  {{ form.minutes.label_tag }}{{ form.minutes }}{{ form.minutes.errors }}
+  <div class="actions"><button type="submit">Filter</button> <a href="{% url 'dj_tasks:next' %}">Clear</a></div>
+</form>
+{% if today_full %}<p class="warn">Today is full. Finish one or take one off before adding more.</p>{% endif %}
+{% for task in tasks %}
+  <div class="card{% if task.is_frog %} frog{% endif %}">
+    {% if task.is_frog %}🐸 {% endif %}
+    {% if task.area %}<span class="dot" style="background: {{ task.area.color }}"></span>{% endif %}
+    <a href="{% url 'dj_tasks:edit' task.pk %}?next={{ request.get_full_path|urlencode }}"><strong>{{ task.title }}</strong></a>
+    {% if task.estimate_minutes %}<span class="muted">· {{ task.estimate_minutes }} min</span>{% endif %}
+    {% if task.energy %}<span class="muted">· {{ task.get_energy_display|lower }} energy</span>{% endif %}
+    {% if task.due_date %}<span class="muted">· due {{ task.due_date|date:"M j" }}{% if task.due_is_hard %} (hard){% endif %}</span>{% endif %}
+    {% if task.next_action %}<div class="next">Next: <b>{{ task.next_action }}</b></div>{% endif %}
+    {% if not today_full %}
+      <div class="actions">
+        <form class="inline" method="post" action="{% url 'dj_tasks:today-add' task.pk %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit">Add to Today</button></form>
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <p class="muted">No Next tasks match.</p>
+{% endfor %}
+
+{% if waiting %}
+  <h2>Waiting</h2>
+  <ul class="plain">
+    {% for task in waiting %}
+      <li><a href="{% url 'dj_tasks:edit' task.pk %}?next={{ request.get_full_path|urlencode }}">{{ task.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

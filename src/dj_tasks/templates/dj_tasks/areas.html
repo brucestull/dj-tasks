@@ -1,0 +1,26 @@
+{% extends "dj_tasks/base.html" %}
+{% block title %}Areas{% endblock %}
+{% block content %}
+<h1>Areas</h1>
+<p class="muted">Keep these few: Work, Home, Homelab, Job search…</p>
+<ul class="plain">
+  {% for area in areas %}
+    <li>
+      <span class="dot" style="background: {{ area.color }}"></span>
+      <span{% if area.is_archived %} class="done"{% endif %}>{{ area.name }}</span>
+      <form class="inline" method="post" action="{% url 'dj_tasks:area-archive' area.pk %}">{% csrf_token %}
+        <button class="quiet" type="submit">{% if area.is_archived %}Restore{% else %}Archive{% endif %}</button></form>
+    </li>
+  {% empty %}
+    <li class="muted">No areas yet.</li>
+  {% endfor %}
+</ul>
+<h2>Add an area</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}
+  {{ form.color.label_tag }}{{ form.color }}{{ form.color.errors }}
+  {{ form.sort_order.label_tag }}{{ form.sort_order }}{{ form.sort_order.errors }}
+  <div class="actions"><button type="submit">Add</button></div>
+</form>
+{% endblock %}

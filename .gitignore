@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual envs / uv
+.venv/
+
+# Local env
+.env
+
+# Tests (dj-tasks is a library: no lock file, so tests run on current releases)
+.coverage
+uv.lock

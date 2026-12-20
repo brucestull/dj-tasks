@@ -1,0 +1,20 @@
+{% extends "dj_tasks/base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<h1>Inbox</h1>
+{% include "dj_tasks/_capture_inline.html" %}
+<p class="muted">For each item: give it a first step and make it Next, put it straight on Today, or drop it.</p>
+{% for task in tasks %}
+  <div class="card">
+    <a href="{% url 'dj_tasks:edit' task.pk %}?next={{ request.get_full_path|urlencode }}"><strong>{{ task.title }}</strong></a>
+    <span class="muted">· {{ task.created_at|timesince }} ago</span>
+    <div class="actions">
+      <a href="{% url 'dj_tasks:edit' task.pk %}?next={{ request.get_full_path|urlencode }}"><button class="quiet" type="button">Sort it</button></a>
+      <form class="inline" method="post" action="{% url 'dj_tasks:drop' task.pk %}">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="quiet" type="submit">Drop</button></form>
+    </div>
+  </div>
+{% empty %}
+  <p>Inbox is empty. 🎉</p>
+{% endfor %}
+{% endblock %}

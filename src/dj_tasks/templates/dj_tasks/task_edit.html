@@ -1,0 +1,60 @@
+{% extends "dj_tasks/base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+<h1>{{ task.title }}</h1>
+{% if task.rollover_count >= 3 %}<p class="warn">This has moved on {{ task.rollover_count }} times. Break it down, give it a smaller first step, or drop it.</p>{% endif %}
+
+<div class="actions">
+  <form class="inline" method="post" action="{% url 'dj_tasks:today-add' task.pk %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}"><button type="submit">Put on Today</button></form>
+  {% if task.is_done %}
+    <form class="inline" method="post" action="{% url 'dj_tasks:undo' task.pk %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="quiet" type="submit">Not done</button></form>
+  {% else %}
+    <form class="inline" method="post" action="{% url 'dj_tasks:done' task.pk %}">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="good" type="submit">Done</button></form>
+  {% endif %}
+  <form class="inline" method="post" action="{% url 'dj_tasks:drop' task.pk %}">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ back }}"><button class="quiet" type="submit">Drop</button></form>
+</div>
+
+<h2>Steps</h2>
+<ul class="plain">
+  {% for step in steps %}
+    <li>
+      <span{% if step.is_done %} class="done"{% endif %}>{{ step.title }}</span>
+      {% if step.is_done %}
+        <form class="inline" method="post" action="{% url 'dj_tasks:undo' step.pk %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="quiet" type="submit">Undo</button></form>
+      {% else %}
+        <form class="inline" method="post" action="{% url 'dj_tasks:done' step.pk %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="good" type="submit">Done</button></form>
+      {% endif %}
+      <form class="inline" method="post" action="{% url 'dj_tasks:step-delete' step.pk %}">{% csrf_token %}<button class="quiet" type="submit">Remove</button></form>
+    </li>
+  {% empty %}
+    <li class="muted">No steps. Big or vague? Split it into a few small ones.</li>
+  {% endfor %}
+</ul>
+<form method="post" action="{% url 'dj_tasks:step-add' task.pk %}">
+  {% csrf_token %}
+  <div class="row">{{ step_form.title }}<button type="submit">Add step</button></div>
+</form>
+
+<h2>Details</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ back }}">
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.field.widget.input_type == "checkbox" %}
+      <label>{{ field }} {{ field.label }}</label>
+    {% else %}
+      {{ field.label_tag }}{{ field }}
+    {% endif %}
+    {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+    {{ field.errors }}
+  {% endfor %}
+  <div class="actions"><button type="submit">Save</button>{% if back %} <a href="{{ back }}">Back</a>{% endif %}</div>
+</form>
+{% endblock %}

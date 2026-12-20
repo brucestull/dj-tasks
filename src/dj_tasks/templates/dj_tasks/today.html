@@ -1,0 +1,69 @@
+{% extends "dj_tasks/base.html" %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<h1>Today <span class="muted">{{ day|date:"l, M j" }}</span></h1>
+{% include "dj_tasks/_capture_inline.html" %}
+
+<h2>Do ({{ tasks|length }} of {{ limit }})</h2>
+{% for task in tasks %}
+  <div class="card{% if task.is_frog %} frog{% endif %}">
+    <div>
+      {% if task.is_frog %}🐸 {% endif %}
+      {% if task.area %}<span class="dot" style="background: {{ task.area.color }}"></span>{% endif %}
+      <a href="{% url 'dj_tasks:edit' task.pk %}?next={{ request.get_full_path|urlencode }}"><strong>{{ task.title }}</strong></a>
+      {% if task.estimate_minutes %}<span class="muted">· {{ task.estimate_minutes }} min</span>{% endif %}
+      {% if task.due_date %}<span class="muted">· due {{ task.due_date|date:"M j" }}{% if task.due_is_hard %} (hard){% endif %}</span>{% endif %}
+    </div>
+    {% with step=task.next_step %}
+      {% if task.all_steps_done %}
+        <div class="next">All steps done. Finish it?</div>
+      {% elif task.next_action %}
+        <div class="next">Next: <b>{{ task.next_action }}</b></div>
+      {% endif %}
+      <div class="actions">
+        {% if step %}
+          <form class="inline" method="post" action="{% url 'dj_tasks:done' step.pk %}">{% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="good" type="submit">Step done</button></form>
+        {% endif %}
+        <form class="inline" method="post" action="{% url 'dj_tasks:done' task.pk %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}"><button{% if not step %} class="good"{% else %} class="quiet"{% endif %} type="submit">Task done</button></form>
+        <form class="inline" method="post" action="{% url 'dj_tasks:unplan' task.pk %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="quiet" type="submit">Not today</button></form>
+      </div>
+    {% endwith %}
+  </div>
+{% empty %}
+  <p>Nothing on Today yet. Pick up to {{ limit }} from <a href="{% url 'dj_tasks:next' %}">Next</a>.</p>
+{% endfor %}
+
+{% if time %}
+  <h2>Time</h2>
+  <p>Free today: <strong>{{ time.free }}</strong> · Planned: <strong>{{ time.planned }}</strong>{% if time.unestimated %} <span class="muted">(+{{ time.unestimated }} without an estimate)</span>{% endif %}</p>
+  {% if time.over %}<p class="warn">You've planned more than your free time. Consider taking one off Today.</p>{% endif %}
+  <ul class="plain">
+    {% for event in time.events %}
+      <li>{% if event.all_day %}<span class="muted">All day</span>{% else %}{{ event.start|time:"g:i A" }}–{{ event.end|time:"g:i A" }}{% endif %} · {{ event.title }}</li>
+    {% empty %}
+      <li class="muted">No calendar events today.</li>
+    {% endfor %}
+  </ul>
+  {% if time.gaps %}
+    <p class="muted">Free: {% for start, end in time.gaps %}{{ start|time:"g:i A" }}–{{ end|time:"g:i A" }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+{% endif %}
+
+<h2>Done today</h2>
+{% if done_tasks or steps_done %}
+  <ul class="plain">
+    {% for task in done_tasks %}
+      <li>✅ {{ task.title }}
+        <form class="inline" method="post" action="{% url 'dj_tasks:undo' task.pk %}">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="quiet" type="submit">Undo</button></form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if steps_done %}<p class="muted">{{ steps_done }} step{{ steps_done|pluralize }} finished today.</p>{% endif %}
+{% else %}
+  <p class="muted">Nothing yet. Small steps count.</p>
+{% endif %}
+{% endblock %}

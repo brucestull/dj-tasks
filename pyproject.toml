@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dj-tasks"
+version = "0.1.0"
+description = "A reusable Django app: an ADHD-friendly task list with a small Today view, next steps and Google Calendar free time."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Bruce Stull" }]
+dependencies = [
+    "Django>=4.2",
+    "djangorestframework>=3.15",
+]
+
+[project.urls]
+Homepage = "https://github.com/brucestull/dj-tasks"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dj_tasks"]
+
+[dependency-groups]
+dev = ["coverage>=7.6"]
+
+[tool.coverage.run]
+source = ["dj_tasks"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 100

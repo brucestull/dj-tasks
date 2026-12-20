@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>{% block title %}Tasks{% endblock %} | Tasks</title>
+  <style>
+    body { font: 17px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1rem; color: #1d1d1f; }
+    nav { display: flex; flex-wrap: wrap; gap: .4rem; border-bottom: 1px solid #ddd; padding-bottom: .6rem; margin-bottom: 1rem; }
+    nav a { padding: .45rem .8rem; border-radius: 999px; background: #eef2f8; color: #1d1d1f; text-decoration: none; }
+    nav a.on { background: #0a58ca; color: #fff; }
+    a { color: #0a58ca; }
+    h1 { font-size: 1.4rem; margin: .2rem 0 .8rem; } h2 { font-size: 1.1rem; margin: 1.6rem 0 .5rem; }
+    label { display: block; font-weight: 600; margin-top: .8rem; }
+    input[type=text], input[type=number], input[type=date], select, textarea { width: 100%; box-sizing: border-box; padding: .6rem; font: inherit; border: 1px solid #aaa; border-radius: 8px; }
+    input[type=checkbox] { width: 1.3rem; height: 1.3rem; vertical-align: middle; }
+    button { padding: .55rem 1rem; min-height: 2.6rem; font: inherit; border-radius: 8px; border: 1px solid #0a58ca; background: #0a58ca; color: #fff; cursor: pointer; }
+    button.quiet { background: #fff; color: #0a58ca; }
+    button.good { background: #198754; border-color: #198754; }
+    form.inline { display: inline; margin: 0; }
+    .row { display: flex; gap: .5rem; align-items: center; } .row > input { flex: 1; }
+    .actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: .8rem; margin: .6rem 0; }
+    .card.frog { border: 2px solid #198754; }
+    .next { font-size: 1.05rem; margin-top: .3rem; } .next b { color: #198754; }
+    .dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .3rem; }
+    .muted { color: #666; font-size: .9rem; } .help { color: #666; font-size: .85rem; margin: .2rem 0 0; }
+    .errorlist { color: #b02a37; margin: .25rem 0 0; padding-left: 1.1rem; }
+    .msg { padding: .6rem .8rem; border-radius: 8px; margin: .4rem 0; background: #eef2f8; }
+    .msg.success { background: #e6f4ea; } .msg.error { background: #fdecea; }
+    .warn { background: #fff4e5; border: 1px solid #f0c36d; border-radius: 8px; padding: .6rem .8rem; }
+    ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: .45rem 0; border-bottom: 1px solid #eee; }
+    .done { text-decoration: line-through; color: #666; }
+  </style>
+</head>
+<body>
+  {% url 'dj_tasks:today' as today_url %}{% url 'dj_tasks:inbox' as inbox_url %}{% url 'dj_tasks:next' as next_url %}{% url 'dj_tasks:areas' as areas_url %}{% url 'dj_tasks:capture' as capture_url %}
+  <nav>
+    <a href="{{ today_url }}"{% if request.path == today_url %} class="on"{% endif %}>Today</a>
+    <a href="{{ inbox_url }}"{% if request.path == inbox_url %} class="on"{% endif %}>Inbox{% if inbox_count %} ({{ inbox_count }}){% endif %}</a>
+    <a href="{{ next_url }}"{% if request.path == next_url %} class="on"{% endif %}>Next</a>
+    <a href="{{ capture_url }}"{% if request.path == capture_url %} class="on"{% endif %}>+ Capture</a>
+    <a href="{{ areas_url }}"{% if request.path == areas_url %} class="on"{% endif %}>Areas</a>
+  </nav>
+  {% for message in messages %}<div class="msg {{ message.tags }}">{{ message }}</div>{% endfor %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

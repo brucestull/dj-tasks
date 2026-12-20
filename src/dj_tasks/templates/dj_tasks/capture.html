@@ -1,0 +1,11 @@
+{% extends "dj_tasks/base.html" %}
+{% block title %}Capture{% endblock %}
+{% block content %}
+<h1>Capture</h1>
+<p class="muted">Type or dictate it. Sort it out later in the Inbox.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.title.errors }}
+  <div class="row"><input type="text" name="title" maxlength="200" autocomplete="off" autofocus required placeholder="What's on your mind?"><button type="submit">Save</button></div>
+</form>
+{% endblock %}
