@@ -29,6 +29,8 @@ tasks and areas.
 
 - **0.1.1**: Mobile Chrome: the on-screen keyboard no longer hides the bottom of the page. The page now shrinks
   to fit above the keyboard (`interactive-widget=resizes-content`) and has extra space at the bottom.
+  Times on the pages (calendar events, free gaps) are shown in `DJ_TASKS_TIME_ZONE` instead of the site's
+  `TIME_ZONE` (they showed as UTC in toolkit).
 - **0.1.0**: First release.
 
 ## Models

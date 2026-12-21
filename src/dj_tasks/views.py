@@ -1,5 +1,7 @@
 """Task pages. Every page needs a login, is never cached, and works without JavaScript.
 
+Dates and times are shown in ``DJ_TASKS_TIME_ZONE``, whatever the site's TIME_ZONE is.
+
 Buttons POST to small action views, which then go back to the page they came from
 (the ``next`` field), so one tap does one thing.
 """
@@ -26,7 +28,10 @@ def page(view):
     @never_cache
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        return view(request, *args, **kwargs)
+        # Show every date and time on these pages in the tasks time zone. Without this, Django's
+        # date/time template filters turn them back into the site's TIME_ZONE (UTC in toolkit).
+        with timezone.override(days.get_zone()):
+            return view(request, *args, **kwargs)
 
     return wrapper
 

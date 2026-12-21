@@ -136,6 +136,15 @@ class TodayTests(Base):
         self.assertContains(response, "planned more than your free time")
         self.assertContains(response, "All day")
 
+    def test_times_show_in_tasks_time_zone(self):
+        # The site runs in UTC (tests.settings.TIME_ZONE); tasks use America/New_York.
+        zone = days.get_zone()
+        start = datetime.combine(self.today, time(9, 0), tzinfo=zone)
+        CalendarEvent.objects.create(summary="Dentist", start_at=start, end_at=start + timedelta(minutes=30))
+        response = self.client.get(reverse("dj_tasks:today"))
+        self.assertContains(response, "9:00 AM–9:30 AM · Dentist")
+        self.assertNotContains(response, "2:00 PM–2:30 PM")
+
     def test_time_panel_with_room_and_gaps(self):
         self.planned("Small", estimate_minutes=5)
         with mock.patch("dj_tasks.views.days.free_time", return_value=([("a", "b")], 600)), mock.patch(
